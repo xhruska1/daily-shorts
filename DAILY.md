@@ -23,7 +23,7 @@ Styl, délky a pravidla obou kanálů jsou v `SERIES_SPEC.md`. Přečti ho celý
 
 ## 2. Hlas (ElevenLabs konektor, náhradní Piper)
 - **Nejdřív ověř, že půjde hlas stáhnout, ať se zbytečně neutratí kredity:**
-  - `curl -s -o /dev/null -w "%{http_code}" https://elevenlabsusercontent.com/` musí vrátit cokoli kromě `000` nebo `403` z proxy.
+  - `curl -s https://elevenlabsusercontent.com/ | head -c 300` musí obsahovat `AccessDenied` (XML odpověď samotného úložiště = host je dosažitelný; kořen vždy vrací 403, to je v pořádku). Prázdná odpověď nebo hláška proxy = blokováno.
   - Zavolej `account_get_usage` a spočítej zbývající kredity (`character_limit - character_count`). Musí být aspoň 900.
 - **Když jedno z toho neplatí → NÁHRADNÍ HLAS ZDARMA (Piper, offline):**
   - Text ulož do `daily/<ep>/script.txt`.
