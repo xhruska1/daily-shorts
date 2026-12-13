@@ -1,0 +1,33 @@
+name: Publish daily shorts
+# The daily cloud run pushes a branch with out/<YYYY-MM-DD>/{cz.mp4,en.mp4,popisky.md}.
+# This turns it into a GitHub Release (phone download + copyable texts) and deletes the branch,
+# so the big video files never land on main.
+on:
+  push:
+    paths: ['out/**']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT: ${{ github.event.repository.default_branch }}
+        run: |
+          set -e
+          for d in out/*/; do
+            day=$(basename "$d"); tag="den-$day"
+            files=$(ls "$d"*.mp4 2>/dev/null || true)
+            if gh release view "$tag" >/dev/null 2>&1; then
+              [ -n "$files" ] && gh release upload "$tag" $files --clobber
+              gh release edit "$tag" --notes-file "$d/popisky.md"
+            else
+              gh release create "$tag" $files --title "Shorty $day" --notes-file "$d/popisky.md" --target "$DEFAULT"
+            fi
+          done
+      - name: Delete the delivery branch
+        if: github.ref_name != github.event.repository.default_branch
+        run: git push origin --delete "${{ github.ref_name }}" || true

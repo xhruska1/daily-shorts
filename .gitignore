@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+daily/*/stills/
+daily/*/*.mp3
+daily/*/*.wav
+daily/*/*.mp4
+daily/*/*.jpg
+daily/*/*.part*
+.venv/
