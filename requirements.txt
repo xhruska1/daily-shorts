@@ -3,3 +3,4 @@ scipy
 pillow
 skia-python
 imageio-ffmpeg
+piper-tts

@@ -21,7 +21,16 @@ Styl, délky a pravidla obou kanálů jsou v `SERIES_SPEC.md`. Přečti ho celý
   - Nic nevymýšlej. Když si nejsi jistý číslem, použij formulaci jako „zhruba“ nebo „podle studií“, nebo číslo vynech.
 - Vše musí být originální: žádné cizí postavy, značky, loga ani scénáře.
 
-## 2. Hlas (ElevenLabs konektor)
+## 2. Hlas (ElevenLabs konektor, náhradní Piper)
+- **Nejdřív ověř, že půjde hlas stáhnout, ať se zbytečně neutratí kredity:**
+  - `curl -s -o /dev/null -w "%{http_code}" https://elevenlabsusercontent.com/` musí vrátit cokoli kromě `000` nebo `403` z proxy.
+  - Zavolej `account_get_usage` a spočítej zbývající kredity (`character_limit - character_count`). Musí být aspoň 900.
+- **Když jedno z toho neplatí → NÁHRADNÍ HLAS ZDARMA (Piper, offline):**
+  - Text ulož do `daily/<ep>/script.txt`.
+  - Spusť `python3 daily/lib/fallback_voice.py <cz|en> daily/<ep>/script.txt daily/<ep>`. Vznikne `voice_raw.mp3` a `words_raw.json` ve stejném formátu, dál pokračuj normálně.
+  - Do `popisky.md` hned pod nadpis napiš jednu větu: „⚠️ Dnes náhradní hlas (důvod: …). Zvaž, jestli video zveřejníš.“
+  - Piper mluví o něco pomaleji: drž CZ text do 120 slov a EN do 95.
+- Když `creative_generate_speech` selže kvůli kreditům, použij stejný náhradní postup.
 - **CZ:** voice `W8tF78AOlKZXoQ5I4JAm` (Matěj), model `eleven_v3`.
 - **EN:** voice `U1nBX3lzKSM937PaYYfk` (Victor), model `eleven_multilingual_v2`.
 - Postup:
