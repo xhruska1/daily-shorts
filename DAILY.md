@@ -6,7 +6,7 @@ Styl, délky a pravidla obou kanálů jsou v `SERIES_SPEC.md`. Přečti ho celý
 
 ## 0. Příprava (asi 2 min)
 1. `bash setup.sh`. Musí vypsat `skia OK` a cestu k ffmpeg.
-2. `DAY=$(TZ=Europe/Prague date +%F)`. Další číslo epizody zjistíš z existujících složek `daily/cz_NNN` a `daily/en_NNN`.
+2. `DAY=$(TZ=Europe/Prague date +%F)`. Když už na GitHubu existuje release nebo složka pro tento den (např. ruční spuštění podruhé), přidej příponu: `DAY=$DAY-2` (pak `-3`…). Hotová videa se nikdy nepřepisují. Další číslo epizody zjistíš z existujících složek `daily/cz_NNN` a `daily/en_NNN`.
 3. Přečti `topics.md`. Téma ani háček se nesmí opakovat.
 
 ## 1. Témata a scénáře
