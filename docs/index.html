@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shorty</title>
+<meta name="theme-color" content="#0d0b1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shorty">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #0d0b1f; --card: #17142f; --card2: #201c40; --line: #2e2858; --text: #f3f1ff; --dim: #a59fcc;
+    --cz: #ff8a2a; --en: #ffd23f; --ok: #4be38a; --tt: #25f4ee; --yt: #ff3b3b; --ig: #e1306c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { padding: env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px); }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 0 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 0 10px; }
+  h1 { font-size: 28px; margin: 0; letter-spacing: -0.5px; }
+  h1 span { background: linear-gradient(90deg, var(--cz), var(--en)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .refresh { background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+  .days { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 12px; scrollbar-width: none; }
+  .days::-webkit-scrollbar { display: none; }
+  .day { flex: none; background: var(--card); border: 1px solid var(--line); color: var(--dim); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; }
+  .day.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .day .new { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-left: 6px; vertical-align: middle; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 4px; gap: 4px; }
+  .seg button { border: 0; background: transparent; color: var(--dim); font-size: 15px; font-weight: 700; padding: 11px 0; border-radius: 12px; }
+  .seg button.on[data-l="cz"] { background: var(--cz); color: #1b0f00; }
+  .seg button.on[data-l="en"] { background: var(--en); color: #1b1400; }
+  .title { font-size: 20px; font-weight: 800; margin: 16px 2px 10px; line-height: 1.25; }
+  .player { position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 72vh; margin: 0 auto; background: #000; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .player video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+  .actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 14px 0 6px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; border: 0; border-radius: 16px; padding: 15px; font-size: 16px; font-weight: 800; color: #0d0b1f; background: var(--ok); }
+  .meta { color: var(--dim); font-size: 13px; text-align: center; margin-bottom: 14px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 18px 0 12px; }
+  .tab { border: 1px solid var(--line); background: var(--card); color: var(--dim); border-radius: 14px; padding: 11px 4px; font-size: 14px; font-weight: 700; }
+  .tab.on[data-p="TikTok"] { color: #001; background: var(--tt); border-color: var(--tt); }
+  .tab.on[data-p="YouTube"] { color: #fff; background: var(--yt); border-color: var(--yt); }
+  .tab.on[data-p="Instagram"] { color: #fff; background: var(--ig); border-color: var(--ig); }
+  .field { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 10px; }
+  .field .lab { display: flex; justify-content: space-between; align-items: center; color: var(--dim); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 8px; }
+  .field .txt { white-space: pre-wrap; font-size: 15px; line-height: 1.45; user-select: text; -webkit-user-select: text; }
+  .copy { border: 0; border-radius: 10px; padding: 8px 14px; font-weight: 800; font-size: 13px; background: var(--card2); color: var(--text); border: 1px solid var(--line); }
+  .copy.done { background: var(--ok); color: #0d0b1f; border-color: var(--ok); }
+  .note { background: linear-gradient(135deg, #2a1f55, #1a1640); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; font-size: 13px; color: #d8d3ff; margin-top: 12px; }
+  .empty, .err { text-align: center; color: var(--dim); padding: 60px 10px; }
+  .err { color: #ff9aa8; }
+  .warn { background: #3a1420; border: 1px solid #7a2a3a; color: #ffc2cc; border-radius: 14px; padding: 12px; font-size: 14px; margin: 12px 0; white-space: pre-wrap; }
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%) translateY(120px); background: var(--text); color: var(--bg); font-weight: 800; padding: 12px 20px; border-radius: 999px; transition: transform .25s ease; z-index: 9; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1><span>Shorty</span> ✨</h1><button class="refresh" id="refresh">↻ Obnovit</button></header>
+  <div class="days" id="days"></div>
+  <div id="main"><div class="empty">Načítám…</div></div>
+</div>
+<div class="toast" id="toast">Zkopírováno ✓</div>
+<script>
+const REPO = "xhruska1/daily-shorts";
+const PLATFORMS = ["TikTok", "YouTube", "Instagram"];
+const state = { releases: [], day: 0, lang: "cz", plat: "TikTok" };
+
+// Parses the release notes written by the daily run (see DAILY.md, section 5).
+function parseNotes(body) {
+  const out = { warn: "", note: "", langs: {} };
+  let lang = null, plat = null, label = "", inCode = false, buf = [];
+  const lines = (body || "").replace(/\r/g, "").split("\n");
+  for (const line of lines) {
+    if (line.trim().startsWith("```")) {
+      if (!inCode) { inCode = true; buf = []; }
+      else {
+        inCode = false;
+        if (lang && plat) out.langs[lang].platforms[plat].push({ label: label || "Popisek", text: buf.join("\n").trim() });
+        label = "";
+      }
+      continue;
+    }
+    if (inCode) { buf.push(line); continue; }
+    const h2 = line.match(/^##\s+(.*)$/);
+    if (h2) {
+      const t = h2[1];
+      lang = /\bEN\b|🇬🇧/.test(t) ? "en" : (/\bCZ\b|🇨🇿/.test(t) ? "cz" : null);
+      if (lang) {
+        const title = t.replace(/🇨🇿|🇬🇧/g, "").replace(/^\s*(CZ|EN)\s*[:–-]\s*/, "").replace(/\s*→.*$/, "").trim();
+        out.langs[lang] = { title, platforms: { TikTok: [], YouTube: [], Instagram: [] } };
+      }
+      plat = null; continue;
+    }
+    const h3 = line.match(/^###\s+(.*)$/);
+    if (h3) { plat = PLATFORMS.find(p => h3[1].toLowerCase().includes(p.toLowerCase())) || null; label = ""; continue; }
+    if (line.startsWith(">")) { out.note += line.replace(/^>\s?/, "") + " "; continue; }
+    const lab = line.match(/^\s*([^#`>][^:]{0,30}):\s*$/);
+    if (lab) { label = lab[1].trim(); continue; }
+    if (!lang && line.trim() && !line.startsWith("#")) out.warn += line.trim() + "\n";
+  }
+  return out;
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1400); }
+
+async function copyText(text, btn) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  btn.classList.add("done"); btn.textContent = "✓ Hotovo"; toast("Zkopírováno ✓");
+  setTimeout(() => { btn.classList.remove("done"); btn.textContent = "Kopírovat"; }, 1600);
+}
+
+function renderDays() {
+  $("days").innerHTML = state.releases.map((r, i) => {
+    const d = r.tag_name.replace(/^den-/, "");
+    const [y, m, dd] = d.split("-");
+    const label = dd ? `${+dd}. ${+m}.${d.split("-")[3] ? " (" + d.split("-")[3] + ")" : ""}` : d;
+    const fresh = Date.now() - new Date(r.published_at).getTime() < 20 * 3600e3;
+    return `<button class="day ${i === state.day ? "on" : ""}" data-i="${i}">${label}${fresh ? '<span class="new"></span>' : ""}</button>`;
+  }).join("");
+  document.querySelectorAll(".day").forEach(b => b.onclick = () => { state.day = +b.dataset.i; render(); });
+}
+
+function render() {
+  renderDays();
+  const r = state.releases[state.day];
+  if (!r) { $("main").innerHTML = '<div class="empty">Zatím tu nejsou žádná videa.<br>První dorazí v poledne. 🕛</div>'; return; }
+  const notes = parseNotes(r.body);
+  const L = notes.langs[state.lang];
+  const asset = r.assets.find(a => a.name === state.lang + ".mp4");
+  const fields = L ? L.platforms[state.plat] : [];
+  $("main").innerHTML = `
+    <div class="seg">
+      <button data-l="cz" class="${state.lang === "cz" ? "on" : ""}">🇨🇿 Česky</button>
+      <button data-l="en" class="${state.lang === "en" ? "on" : ""}">🇬🇧 English</button>
+    </div>
+    ${notes.warn ? `<div class="warn">${esc(notes.warn.trim())}</div>` : ""}
+    <div class="title">${L ? esc(L.title) : "—"}</div>
+    ${asset ? `
+      <div class="player"><video src="${asset.browser_download_url}" controls playsinline preload="metadata"></video></div>
+      <div class="actions"><a class="btn" href="${asset.browser_download_url}" download="${state.lang}-${r.tag_name}.mp4">⬇ Stáhnout video</a></div>
+      <div class="meta">${(asset.size / 1048576).toFixed(1)} MB · 1080×1920</div>`
+      : `<div class="warn">Video pro tento jazyk dnes chybí.</div>`}
+    <div class="tabs">${PLATFORMS.map(p => `<button class="tab ${p === state.plat ? "on" : ""}" data-p="${p}">${p}</button>`).join("")}</div>
+    ${fields.length ? fields.map((f, i) => `
+      <div class="field"><div class="lab"><span>${esc(f.label)}</span><button class="copy" data-i="${i}">Kopírovat</button></div>
+      <div class="txt">${esc(f.text)}</div></div>`).join("") : '<div class="empty" style="padding:20px">Žádné texty.</div>'}
+    ${notes.note ? `<div class="note">💡 ${esc(notes.note.trim())}</div>` : ""}`;
+  document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { state.lang = b.dataset.l; render(); });
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { state.plat = b.dataset.p; render(); });
+  document.querySelectorAll(".copy").forEach(b => b.onclick = () => copyText(fields[+b.dataset.i].text, b));
+}
+
+async function load() {
+  $("main").innerHTML = '<div class="empty">Načítám…</div>';
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=60`, { cache: "no-store" });
+    if (!res.ok) throw new Error("GitHub odpověděl " + res.status);
+    state.releases = (await res.json()).filter(r => r.tag_name.startsWith("den-")).sort((a, b) => b.tag_name.localeCompare(a.tag_name));
+    state.day = 0; render();
+  } catch (e) {
+    $("main").innerHTML = `<div class="err">Nepodařilo se načíst videa.<br>${esc(String(e.message || e))}</div>`;
+  }
+}
+$("refresh").onclick = load;
+if (typeof module !== "undefined") module.exports = { parseNotes }; else load();
+</script>
+</body>
+</html>
