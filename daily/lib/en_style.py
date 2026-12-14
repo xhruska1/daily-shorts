@@ -232,3 +232,33 @@ def heading(c, s, x, y, color, size=64, a=1.0, align="left"):
 def band_frame(c, rect, color, a):
     x, y, w, h = rect
     c.drawRect(skia.Rect.MakeXYWH(x + 2, y + 2, w - 4, h - 4), stroke(color, 3, 0.55 * a))
+
+# ------------------------------------------------------------------ props added for en_002 (eyes, spotlight cone, shirt)
+def eye(c, x, y, r, look=0.0, a=1.0, color="#f6f1e0", pupil="#0a0a0c", lid=0.0):
+    """Almond-shaped eye, width 2r. look -1..1 moves the pupil; lid 0..1 closes it."""
+    h = r * 0.62 * (1 - 0.8 * lid)
+    pa = skia.Path(); pa.moveTo(x - r, y); pa.quadTo(x, y - h * 1.7, x + r, y); pa.quadTo(x, y + h * 1.7, x - r, y); pa.close()
+    c.drawPath(pa, fill(color, a))
+    c.save(); c.clipPath(pa, doAntiAlias=True)
+    c.drawCircle(x + look * r * 0.45, y, h * 0.95, fill("#c58a1c", a)); c.drawCircle(x + look * r * 0.45, y, h * 0.5, fill(pupil, a))
+    c.restore()
+    c.drawPath(pa, stroke("#000000", max(2, r * 0.08), 0.7 * a))
+
+def cone(c, x, ytop, ybase, wtop, wbase, a=1.0, color="#fff3c4"):
+    """Spotlight cone from (x, ytop) widening to the floor."""
+    if a <= 0: return
+    p = skia.Path(); p.moveTo(x - wtop / 2, ytop); p.lineTo(x + wtop / 2, ytop); p.lineTo(x + wbase / 2, ybase); p.lineTo(x - wbase / 2, ybase); p.close()
+    c0 = skia.Color4f(col(color)); 
+    sh = skia.GradientShader.MakeLinear([(0, ytop), (0, ybase)], [skia.Color4f(c0.fR, c0.fG, c0.fB, 0.5 * a), skia.Color4f(c0.fR, c0.fG, c0.fB, 0.12 * a)])
+    c.drawPath(p, skia.Paint(AntiAlias=True, Shader=sh))
+    c.drawOval(skia.Rect.MakeXYWH(x - wbase / 2, ybase - wbase * 0.07, wbase, wbase * 0.14), fill(color, 0.22 * a))
+
+def shirt(c, f, color="#e63946", a=1.0):
+    """Silly T-shirt patch on a figure (uses figure()'s returned hip/neck)."""
+    hx, hy = f["hip"]; nx, ny = f["neck"]; hr = f["hr"]
+    w = hr * 0.95
+    p = skia.Path(); p.moveTo(hx - w, hy); p.lineTo(hx + w, hy); p.lineTo(nx + w * 1.05, ny + hr * 0.1); p.lineTo(nx - w * 1.05, ny + hr * 0.1); p.close()
+    c.drawPath(p, fill(color, a))
+    mx, my = (hx + nx) / 2, (hy + ny) / 2
+    c.drawCircle(mx, my, hr * 0.42, fill("#ffd23f", a)); c.drawCircle(mx - hr * 0.14, my - hr * 0.08, hr * 0.06, fill(INKC, a)); c.drawCircle(mx + hr * 0.14, my - hr * 0.08, hr * 0.06, fill(INKC, a))
+    sm = skia.Path(); sm.moveTo(mx - hr * 0.2, my + hr * 0.1); sm.quadTo(mx, my + hr * 0.32, mx + hr * 0.2, my + hr * 0.1); c.drawPath(sm, stroke(INKC, hr * 0.06, a))

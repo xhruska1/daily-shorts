@@ -433,3 +433,163 @@ def caption_box(c, s, x, y, size=64, color="#ffffff", bg=PAL["navy"], a=1.0, fna
 
 def vignette(c, a=0.5):
     c.drawRect(skia.Rect.MakeXYWH(0, 0, W, H), shp(rg(W / 2, H / 2, H * 0.75, [("#000000", 0), ("#000000", 0), ("#000000", a)], [0, 0.55, 1])))
+
+# ------------------------------------------------------------------ props added for cz_002 (shop, price tags, anchor, watch, living room, street)
+def shop_bg(c, t, x0=-600, w=2280):
+    """Bright electronics shop: violet wall, shelves of boxes, ceiling lights, bunting, tiled floor."""
+    c.drawRect(skia.Rect.MakeXYWH(x0, -400, w, 2000), shp(lg(0, 0, 0, 1500, ["#4a2fb8", "#7a4fe0", "#9a6cf0"])))
+    for i in range(int(w / 120)):
+        c.drawRect(skia.Rect.MakeXYWH(x0 + i * 120, -400, 50, 2000), fill("#ffffff", 0.03))
+    # ceiling lights
+    c.drawRect(skia.Rect.MakeXYWH(x0, -400, w, 460), fill("#2a1b6b"))
+    for i in range(int(w / 300)):
+        lx = x0 + 150 + i * 300
+        glow(c, lx, 90, 260, "#fff3c4", 0.35)
+        c.drawRoundRect(skia.Rect.MakeXYWH(lx - 110, 50, 220, 36), 14, 14, fill("#fff8dc")); c.drawRoundRect(skia.Rect.MakeXYWH(lx - 110, 50, 220, 36), 14, 14, stroke(INK, 5))
+    # bunting
+    cols = [PAL["red"], PAL["yellow"], PAL["teal"], PAL["pink"]]
+    rope = P(); rope.moveTo(x0, 190); rope.quadTo(x0 + w / 2, 330, x0 + w, 190)
+    c.drawPath(rope, stroke(INK, 5))
+    for i in range(int(w / 70)):
+        u = (i + 0.5) / (w / 70); bx = x0 + u * w; by = lerp(190, 190, u) + 140 * (1 - (2 * u - 1) ** 2) * 0.78 + 4
+        sw = math.sin(t * 2 + i) * 4
+        fl = P(); fl.moveTo(bx - 26, by); fl.lineTo(bx + 26, by); fl.lineTo(bx + sw, by + 70); fl.close()
+        ofill(c, fl, fill(cols[i % 4]), 4)
+    # shelves with boxes
+    for sy in (520, 880, 1240):
+        for i in range(int(w / 105)):
+            bx = x0 + 10 + i * 105; bh = 90 + hsh(i * 3 + sy) * 120; bw = 80 + hsh(i + sy) * 12
+            cc = [PAL["orange"], PAL["teal"], PAL["pink"], PAL["yellow"], "#e8e2f6", PAL["cyan"]][int(hsh(i + sy * 0.1) * 6)]
+            c.drawRect(skia.Rect.MakeXYWH(bx, sy - bh, bw, bh), fill(cc, 0.85)); c.drawRect(skia.Rect.MakeXYWH(bx, sy - bh, bw, bh), stroke(INK, 4))
+            c.drawRect(skia.Rect.MakeXYWH(bx + 10, sy - bh + 12, bw - 20, 14), fill("#ffffff", 0.7))
+        c.drawRect(skia.Rect.MakeXYWH(x0, sy, w, 24), fill("#d8c9f5")); c.drawRect(skia.Rect.MakeXYWH(x0, sy, w, 24), stroke(INK, 5))
+    # floor tiles
+    c.drawRect(skia.Rect.MakeXYWH(x0, 1500, w, 700), shp(lg(0, 1500, 0, 1920, ["#f4f1fb", "#cfc6ea"])))
+    for i in range(-4, int(w / 160) + 2):
+        c.drawLine(x0 + i * 160, 1500, x0 + i * 160 + (i - 8) * 22, 2200, stroke("#b4a8dc", 4))
+    for k in range(4):
+        c.drawLine(x0, 1500 + k * k * 30 + k * 40, x0 + w, 1500 + k * k * 30 + k * 40, stroke("#b4a8dc", 4))
+    c.drawRect(skia.Rect.MakeXYWH(x0, 1492, w, 14), fill(INK, 0.6))
+
+def tv(c, x, y, w, h, screen=None, on=1.0, t=0.0):
+    """TV centred at x,y with width w, height h (screen fn gets (c, sw, sh, on))."""
+    c.save(); c.translate(x, y)
+    # stand
+    c.drawRoundRect(skia.Rect.MakeXYWH(-w * 0.18, h / 2 - 6, w * 0.36, h * 0.12), 10, 10, fill("#2b2f45")); c.drawRoundRect(skia.Rect.MakeXYWH(-w * 0.18, h / 2 - 6, w * 0.36, h * 0.12), 10, 10, stroke(INK, 6))
+    c.drawRoundRect(skia.Rect.MakeXYWH(-w * 0.04, h / 2 - 16, w * 0.08, 30), 6, 6, fill("#2b2f45"))
+    body = rrect(-w / 2, -h / 2, w, h, 22); ofill(c, body, fill("#14161f"), 8)
+    sc = skia.Rect.MakeXYWH(-w / 2 + 18, -h / 2 + 18, w - 36, h - 36)
+    c.drawRect(sc, fill("#05060a"))
+    if on > 0:
+        c.save(); c.clipRect(sc)
+        c.drawRect(sc, shp(lg(0, -h / 2, 0, h / 2, ["#3b4bff", "#19d3c5"]), on))
+        c.translate(-w / 2 + 18, -h / 2 + 18)
+        if screen: screen(c, w - 36, h - 36, on)
+        c.restore()
+        c.drawRect(sc, shp(lg(-w / 2, -h / 2, w / 2, h / 2, [("#ffffff", 0.18), ("#ffffff", 0.0)]), 1.0))
+    c.restore()
+
+def price_tag(c, x, y, s, label, sub=None, color=PAL["yellow"], rot=0.0, a=1.0, tcol=INK, strike=0.0, size=96):
+    """Hanging price tag. strike 0..1 draws a red slash across the label."""
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s)
+    c.drawLine(0, -300, 0, -110, stroke(INK, 5, a))
+    tag = P(); tag.moveTo(-250, -110); tag.lineTo(250, -110); tag.lineTo(250, 130); tag.lineTo(-250, 130); tag.close()
+    tag = rrect(-250, -110, 500, 240, 30)
+    ofill(c, tag, fill(color, a), 8, a=a)
+    c.drawCircle(0, -80, 14, fill(INK, a))
+    text(c, label, 0, 40, font("Montserrat-Black.ttf", size), tcol, a)
+    if sub: text(c, sub, 0, 100, font("Montserrat-Bold.ttf", 34), tcol, 0.8 * a)
+    if strike > 0:
+        k = eout(strike)
+        c.drawLine(-230, 90 - 150 * k * 0 + 40, -230 + 460 * k, 90 - 130 * k + 40 - 110 * 0, stroke(PAL["red"], 20, a))
+        c.drawLine(-230, 100, -230 + 460 * k, 100 - 150 * k, stroke(PAL["red"], 16, a))
+    c.restore()
+
+def anchor(c, x, y, s, a=1.0, color="#cfd6ea"):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    ring = circ(0, -250, 40)
+    c.drawPath(ring, stroke(INK, 36, a)); c.drawPath(ring, stroke(color, 22, a))
+    for wd, cc in ((36, INK), (22, color)):
+        sh = P(); sh.moveTo(0, -210); sh.lineTo(0, 190); c.drawPath(sh, stroke(cc, wd, a))
+        cb = P(); cb.moveTo(-90, -150); cb.lineTo(90, -150); c.drawPath(cb, stroke(cc, wd, a))
+        arc = P(); arc.moveTo(-190, 40); arc.quadTo(-170, 220, 0, 200); arc.quadTo(170, 220, 190, 40); c.drawPath(arc, stroke(cc, wd, a))
+    for sx in (-1, 1):
+        tip = P(); tip.moveTo(sx * 190, 40); tip.lineTo(sx * 240, 90); tip.lineTo(sx * 150, 100); tip.close()
+        ofill(c, tip, fill(color, a), 6, a=a)
+    c.restore()
+
+def watch(c, x, y, s, a=1.0, face="#fff8dc", band="#7a4a2a", gold=False, t=0.0):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    for sy in (-1, 1):
+        c.drawRoundRect(skia.Rect.MakeXYWH(-50, sy * 120 - (60 if sy < 0 else 0) - (0 if sy < 0 else 0), 100, 120), 20, 20, fill(band, a))
+        c.drawRoundRect(skia.Rect.MakeXYWH(-50, sy * 120 - (60 if sy < 0 else 0), 100, 120), 20, 20, stroke(INK, 6, a))
+    c.drawCircle(0, 0, 100, fill("#ffd23f" if gold else "#c9cfdc", a)); c.drawCircle(0, 0, 100, stroke(INK, 8, a))
+    c.drawCircle(0, 0, 76, fill(face, a)); c.drawCircle(0, 0, 76, stroke(INK, 4, a))
+    for i in range(12):
+        an = i / 12 * 6.283
+        c.drawLine(math.sin(an) * 60, -math.cos(an) * 60, math.sin(an) * 70, -math.cos(an) * 70, stroke(INK, 4, a))
+    c.drawLine(0, 0, 0, -44, stroke(INK, 7, a)); c.drawLine(0, 0, math.sin(t * 0.5 + 1) * 56, -math.cos(t * 0.5 + 1) * 56, stroke(PAL["red"], 4, a))
+    c.restore()
+
+def merchant(c, x, y, s=1.0, grin=1.0, t=0.0):
+    """Sly shopkeeper: round head, top hat, coin eyes, wide grin, mustache."""
+    c.save(); c.translate(x, y); c.scale(s, s)
+    body = rrect(-170, 60, 340, 420, 80); ofill(c, body, fill("#2b1f6e"), 7)
+    tie = P(); tie.moveTo(-30, 80); tie.lineTo(30, 80); tie.lineTo(20, 220); tie.lineTo(0, 250); tie.lineTo(-20, 220); tie.close(); ofill(c, tie, fill(PAL["red"]), 5)
+    ofill(c, circ(0, -60, 150), fill("#f0c7a0"), 8)
+    hat = rrect(-120, -330, 240, 190, 20); ofill(c, hat, fill("#1c1230"), 7)
+    c.drawRect(skia.Rect.MakeXYWH(-120, -190, 240, 26), fill(PAL["red"]))
+    brim = rrect(-190, -160, 380, 36, 16); ofill(c, brim, fill("#1c1230"), 7)
+    for sx in (-1, 1):
+        ex = sx * 56
+        c.drawCircle(ex, -60, 38, fill("#ffffff")); c.drawCircle(ex, -60, 38, stroke(INK, 6))
+        c.drawCircle(ex, -60, 26, fill(PAL["yellow"])); text(c, "K", ex, -49, font("Montserrat-Black.ttf", 34), INK, 1.0)
+        lid = P(); lid.moveTo(ex - 44, -90); lid.lineTo(ex + 44, -78 if sx > 0 else -102); c.drawPath(lid, stroke(INK, 10))
+    mus = P(); mus.moveTo(0, 8); mus.quadTo(-70, -10, -110, 30); mus.quadTo(-60, 30, 0, 24); mus.quadTo(60, 30, 110, 30); mus.quadTo(70, -10, 0, 8)
+    ofill(c, mus, fill("#3a2214"), 5)
+    g = P(); g.moveTo(-100, 50); g.quadTo(0, 50 + 90 * grin, 100, 50); g.close(); ofill(c, g, fill("#7a1230"), 6)
+    for i in range(7): c.drawRect(skia.Rect.MakeXYWH(-90 + i * 26, 56, 20, 20 * grin), fill("#ffffff"))
+    c.restore()
+
+def livingroom(c, t, tv_glow=0.0, glow_xy=(540, 800)):
+    c.drawRect(skia.Rect.MakeXYWH(-600, -400, 2280, 2000), shp(lg(0, 0, 0, 1500, ["#1f1a5e", "#3b2a8a", "#52349a"])))
+    for i in range(-6, 22):
+        c.drawRect(skia.Rect.MakeXYWH(i * 100, -400, 44, 1900), fill("#ffffff", 0.03))
+    # window with night city
+    wx, wy, ww, wh = 760, 160, 330, 420
+    c.save(); c.clipRect(skia.Rect.MakeXYWH(wx, wy, ww, wh)); sky_night(c, wx, wy, ww, wh, t); city(c, wx, wy + wh, ww, wh, t, seed=5); c.restore()
+    c.drawRect(skia.Rect.MakeXYWH(wx, wy, ww, wh), stroke("#0d0a2a", 22)); c.drawLine(wx + ww / 2, wy, wx + ww / 2, wy + wh, stroke("#0d0a2a", 12))
+    # plant
+    c.drawRoundRect(skia.Rect.MakeXYWH(-30, 1230, 150, 260), 24, 24, fill("#e07a4a")); c.drawRoundRect(skia.Rect.MakeXYWH(-30, 1230, 150, 260), 24, 24, stroke(INK, 6))
+    for i in range(7):
+        an = -1.2 + i * 0.4; lf = P(); lf.moveTo(45, 1235); lf.quadTo(45 + math.sin(an) * 160 + math.sin(t * 1.5 + i) * 6, 1100 - abs(an) * 40, 45 + math.sin(an) * 230, 1000 + abs(an) * 80); lf.quadTo(45 + math.sin(an) * 100, 1150, 45, 1235)
+        ofill(c, lf, fill(PAL["green"] if i % 2 else "#2fbf74"), 5)
+    # floor + rug
+    c.drawRect(skia.Rect.MakeXYWH(-600, 1490, 2280, 700), shp(lg(0, 1490, 0, 1920, ["#6a3d22", "#3a2012"])))
+    c.drawOval(skia.Rect.MakeXYWH(120, 1560, 840, 220), fill(PAL["violet"], 0.8)); c.drawOval(skia.Rect.MakeXYWH(120, 1560, 840, 220), stroke(INK, 6))
+    # sofa (back)
+    sf = rrect(100, 1180, 880, 330, 60); ofill(c, sf, fill("#e0457a"), 8)
+    for i in range(2):
+        cu = rrect(130 + i * 420, 1230, 400, 230, 40); ofill(c, cu, fill("#f06a98"), 6)
+    if tv_glow > 0:
+        gx, gy = glow_xy
+        glow(c, gx, gy, 900, "#6ff3ff", 0.28 * tv_glow); glow(c, gx, gy + 300, 500, "#bff8ff", 0.15 * tv_glow)
+
+def street(c, t, x0=-600, w=2280):
+    """Evening street with shop fronts (Kuba walks home)."""
+    c.drawRect(skia.Rect.MakeXYWH(x0, -400, w, 1900), shp(lg(0, 0, 0, 1500, ["#2a1b6b", "#7a3c9a", "#ff8a6a"], [0, 0.7, 1])))
+    for i in range(30): c.drawCircle(x0 + hsh(i) * w, 80 + hsh(i + 9) * 500, 2.5, fill("#ffffff", 0.6))
+    city(c, x0, 0 + 1000, w, 1000, t, seed=3)
+    # shop fronts
+    for i in range(5):
+        bx = x0 + i * 460 - 40
+        c.drawRect(skia.Rect.MakeXYWH(bx, 760, 440, 740), shp(lg(0, 760, 0, 1500, [["#4a2fb8", "#c0392b", "#19a3a0", "#8a3fb8", "#d68a1c"][i % 5], "#1c1230"])))
+        c.drawRect(skia.Rect.MakeXYWH(bx, 760, 440, 740), stroke(INK, 7))
+        c.drawRect(skia.Rect.MakeXYWH(bx + 30, 1020, 380, 420), fill("#ffe9a8", 0.85)); c.drawRect(skia.Rect.MakeXYWH(bx + 30, 1020, 380, 420), stroke(INK, 6))
+        glow(c, bx + 220, 1230, 260, "#fff3c4", 0.3)
+        aw = P(); aw.moveTo(bx - 10, 900); aw.lineTo(bx + 450, 900); aw.lineTo(bx + 480, 1010); aw.lineTo(bx - 40, 1010); aw.close()
+        ofill(c, aw, fill([PAL["red"], PAL["yellow"], PAL["teal"], PAL["pink"], PAL["orange"]][i % 5]), 6)
+        text(c, ["SLEVA", "OBCHOD", "-50 %", "NOVINKA", "OTEVŘENO"][i], bx + 220, 975, font("Montserrat-Black.ttf", 52), "#ffffff", 1.0, outline=7, ocolor=INK)
+    c.drawRect(skia.Rect.MakeXYWH(x0, 1500, w, 700), shp(lg(0, 1500, 0, 1920, ["#4a4560", "#2a2640"])))
+    c.drawRect(skia.Rect.MakeXYWH(x0, 1490, w, 22), fill("#8a84a8")); c.drawRect(skia.Rect.MakeXYWH(x0, 1490, w, 22), stroke(INK, 5))
+    for i in range(int(w / 260)): c.drawRect(skia.Rect.MakeXYWH(x0 + i * 260 + 40, 1740, 150, 22), fill("#ffffff", 0.35))
