@@ -11,12 +11,18 @@ Styl, délky a pravidla obou kanálů jsou v `SERIES_SPEC.md`. Přečti ho celý
 
 ## 1. Témata a scénáře
 - **CZ (kanál A):** vyber téma podle SERIES_SPEC (peníze, psychologie, záhady, nebezpečí, vztahy a manipulace, technologie, „co kdyby“, temný zvrat).
-  - Voiceover má 110–140 slov česky ve 2. osobě. První věta je háček, konec je zvrat nebo otázka.
+  - Voiceover má 90–110 slov (max 650 znaků kvůli kreditům) česky. První věta je háček, konec je zvrat nebo otázka.
   - Čísla piš slovy.
   - Hrdina je vždy Kuba (funkce `boy()` v `cz_style.py`), každý díl v jiném prostředí.
 - **EN (kanál B):** vyber psychologii nebo motivaci (disciplína, ego, strach, zvyky, odměna, samota, srovnávání…).
-  - Voiceover má 80–105 slov rodilou angličtinou, krátké úderné věty a silnou první větu.
+  - Voiceover má 70–85 slov (max 480 znaků kvůli kreditům) rodilou angličtinou, krátké úderné věty.
   - Bílé panáčky na tmavém pozadí, rozdělená obrazovka se štítky, symbolika barev podle SERIES_SPEC.
+- **HÁČEK (nejdůležitější věc celého videa, rozhoduje o udržení):**
+  - Úplně první věta (do 2 s) musí šokovat, být absurdní nebo vyvolat otázku „cože?!“. Žádné úvody, žádné „Věděl jsi, že…“, žádné „Dnes si povíme…“.
+  - Dobré vzory: „Soused mi ukradl činku, tak jsem mu ukradl garáž.“ / „Tvůj mozek tě právě okradl o sto korun.“ / „You're not lazy. Your brain is lying to you.“ / „Four people. One locked door.“
+  - První záběr musí ukazovat akci nebo konflikt hned od 1. snímku (ne prázdnou scénu, ne nadpis).
+  - Napiš si 5 variant háčku a vyber nejsilnější. Pak celý text zkontroluj jako přísný kritik: „Scrolloval bych dál?“ Pokud ano, přepiš.
+  - Každých 5–7 s nový zvrat nebo eskalace („Jenže…“, „A pak…“), ať divák nemá důvod odejít.
 - **Fakta:** každé tvrzení musí být pravdivé a obecně doložitelné. Zdroje si zapiš do `daily/<ep>/SCRIPT.md`.
   - Nic nevymýšlej. Když si nejsi jistý číslem, použij formulaci jako „zhruba“ nebo „podle studií“, nebo číslo vynech.
 - Vše musí být originální: žádné cizí postavy, značky, loga ani scénáře.
@@ -24,22 +30,23 @@ Styl, délky a pravidla obou kanálů jsou v `SERIES_SPEC.md`. Přečti ho celý
 ## 2. Hlas (ElevenLabs konektor, náhradní Piper)
 - **Nejdřív ověř, že půjde hlas stáhnout, ať se zbytečně neutratí kredity:**
   - `curl -s https://elevenlabsusercontent.com/ | head -c 300` musí obsahovat `AccessDenied` (XML odpověď samotného úložiště = host je dosažitelný; kořen vždy vrací 403, to je v pořádku). Prázdná odpověď nebo hláška proxy = blokováno.
-  - Zavolej `account_get_usage` a spočítej zbývající kredity (`character_limit - character_count`). Musí být aspoň 900.
+  - Zavolej `account_get_usage` a spočítej zbývající kredity (`character_limit - character_count`). Musí být aspoň 700.
 - **Když jedno z toho neplatí → NÁHRADNÍ HLAS ZDARMA (Piper, offline):**
   - Text ulož do `daily/<ep>/script.txt`.
   - Spusť `python3 daily/lib/fallback_voice.py <cz|en> daily/<ep>/script.txt daily/<ep>`. Vznikne `voice_raw.mp3` a `words_raw.json` ve stejném formátu, dál pokračuj normálně.
   - Do `popisky.md` hned pod nadpis napiš jednu větu: „⚠️ Dnes náhradní hlas (důvod: …). Zvaž, jestli video zveřejníš.“
-  - Piper mluví o něco pomaleji: drž CZ text do 120 slov a EN do 95.
+  - Piper mluví o něco pomaleji: drž CZ text do 100 slov a EN do 80.
 - Když `creative_generate_speech` selže kvůli kreditům, použij stejný náhradní postup.
-- **CZ:** voice `W8tF78AOlKZXoQ5I4JAm` (Matěj), model `eleven_v3`.
-- **EN:** voice `U1nBX3lzKSM937PaYYfk` (Victor), model `eleven_multilingual_v2`.
+- **CZ:** voice `W8tF78AOlKZXoQ5I4JAm` (Matěj), model `eleven_flash_v2_5` (rychlejší a živější tempo než v3, cena 0,5 kreditu za znak).
+- **EN:** voice `TX3LPaxmHKxFdv7VOQHJ` (Liam, americký, energický), model `eleven_flash_v2_5`. Victora už nepoužívej (zní s cizím přízvukem).
+- Kredity šetři: vždy `generations_count: 1`, nikdy negeneruj znovu kvůli drobnosti, text drž v limitu znaků výše.
 - Postup:
   1. Zavolej `creative_generate_speech` (generations_count 1).
   2. Opakovaně volej `creative_get_flow_run_status`, dokud není `all_completed`.
   3. Stáhni `content_url`: `curl -sfL -o daily/<ep>/voice_raw.mp3 "<url>"`.
   4. Pole `words` (text, start, end) ulož jako `daily/<ep>/words_raw.json` ve formátu `[["slovo", start, end], ...]`.
-- Hlas nezrychluj. Pauzy zkracuje `prep_voice` v kódu.
-- Cílová délka: CZ 42–55 s, EN 32–48 s. Když je hlas o víc než 6 s delší, zkrať text a vygeneruj ho znovu, nejvýš jednou.
+- Tempo: pauzy zkracuje `prep_voice` (max_gap 0,18–0,22). Hlas nesmí znít pomalu; uživatel chce svižné tempo.
+- Cílová délka: CZ 35–48 s, EN 28–40 s. Když je hlas delší, zkrať pauzy, ne generuj znovu.
 
 ## 3. Animace (`daily/<ep>/episode.py`)
 - Zkopíruj strukturu vzorové epizody stejného jazyka: prep_voice → `Words.at()` časy → shoty → `draw()` → `sound()` → `__main__`.

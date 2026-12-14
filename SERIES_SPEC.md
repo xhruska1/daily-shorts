@@ -27,6 +27,6 @@ Komunikace s uživatelem: česky. Doručení: telefonní stránka (stažení MP4
 - Python + Pillow + NumPy + FFmpeg (podle uživatelova PROMPTU 2). Běží i v cloudu bez GPU.
 - faster-whisper pro časování slov, přepis se opraví podle schváleného textu.
 - Kontrola před exportem: synchronizace, titulky, konzistence postav, žádné černé snímky, hlasitost, formát.
-- Hlas: **ElevenLabs** (rozhodnuto 13. 12. 2026). CZ = Matěj `W8tF78AOlKZXoQ5I4JAm` (eleven_v3), EN = Victor `U1nBX3lzKSM937PaYYfk` (eleven_multilingual_v2). Časování slov vrací přímo ElevenLabs (není potřeba whisper).
+- Hlas: **ElevenLabs flash v2.5** (změněno 14. 12. 2026 na přání uživatele: v3 bylo moc pomalé, Victor zněl s ruským přízvukem). CZ = Matěj `W8tF78AOlKZXoQ5I4JAm`, EN = Liam `TX3LPaxmHKxFdv7VOQHJ`. Šetřit kredity. Časování slov vrací přímo ElevenLabs (není potřeba whisper).
 - Kód: `C:\shorts\daily\lib\` (common.py = hlas/titulky/zvuk/paralelní render, en_style.py, cz_style.py), epizody `daily/<jazyk>_<nnn>/episode.py`. Render: `python episode.py full` (WORKERS=n), náhledy `python episode.py stills 1,5,9`.
 - Piloty 13. 12. 2026: EN #001 „Four People. One Locked Door.“, CZ #001 „Tvůj telefon je automat“ (postava Kuba).
