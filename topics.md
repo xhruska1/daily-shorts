@@ -8,3 +8,4 @@
 | 2026-12-14 | EN | en_002 | Spotlight effect: others notice us far less than we think (T-shirt study) | "You think everyone is watching you." |
 | 2026-12-15 | CZ | cz_3d_001 | Sousedka krade balíky → poslal jsem se poštou sám sobě → bazar „balíčky s překvapením“ (3D) | „Sousedka mi krade balíky, tak jsem se poslal poštou sám sobě.“ |
 | 2026-12-15 | EN | en_3d_001 | Neighbor parks in front of my house → fence around his car → it's legally a garage, he lives with me (3D) | "My neighbor parks in front of my house every single day." |
+| 2026-12-15 | CZ | cz_3d_002 | Sousedka hází šneky přes plot → plot 3 m → trampolína → katapulty → Kuba vystřelí sám sebe k ní na trampolínu, dostane salát ze své zahrady (3D, nový styl) | „Sousedka mi každý ráno hází šneky přes plot.“ |
